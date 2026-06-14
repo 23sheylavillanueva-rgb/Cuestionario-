@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario Diagnóstico – Competencias Digitales Docentes</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+  :root {
+    --azul-oscuro: #0B1E3D;
+    --azul-medio: #1A3A6B;
+    --azul-acento: #1E6FD9;
+    --azul-claro: #E8F0FD;
+    --verde: #0EA47A;
+    --verde-claro: #E6F7F2;
+    --amarillo: #F5A623;
+    --rojo: #E53E3E;
+    --gris-texto: #374151;
+    --gris-borde: #D1D5DB;
+    --blanco: #FFFFFF;
+    --fondo: #F5F7FA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--fondo);
+    color: var(--gris-texto);
+    min-height: 100vh;
+  }
+
+  /* ENCABEZADO */
+  .header {
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul-medio) 100%);
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231E6FD9' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 1;
+  }
+  .header-content { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+  .ie-badge {
+    display: inline-block;
+    background: rgba(30,111,217,0.3);
+    border: 1px solid rgba(30,111,217,0.5);
+    color: #93C5FD;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 700;
+    color: var(--blanco);
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 13px;
+    color: #93C5FD;
+    line-height: 1.5;
+  }
+
+  /* ESCALA */
+  .escala-bar {
+    background: var(--blanco);
+    border-bottom: 3px solid var(--azul-claro);
+    padding: 14px 24px;
+  }
+  .escala-inner {
+    max-width: 760px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .escala-label { font-size: 12px; font-weight: 600; color: #6B7280; text-transform: uppercase; letter-spacing: .5px; margin-right: 4px; }
+  .escala-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--gris-texto);
+  }
+  .escala-key {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; color: white;
+    flex-shrink: 0;
+  }
+  .key-a { background: #9CA3AF; }
+  .key-b { background: #3B82F6; }
+  .key-c { background: #8B5CF6; }
+  .key-d { background: #10B981; }
+
+  /* CONTENIDO */
+  .container { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+
+  /* DATOS PERSONALES */
+  .card {
+    background: var(--blanco);
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(11,30,61,0.08);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 22px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--gris-borde);
+  }
+  .card-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .card-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: var(--azul-oscuro);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .card-body { padding: 20px 22px; }
+
+  .datos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .datos-grid .full { grid-column: 1 / -1; }
+
+  .campo label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: #6B7280; text-transform: uppercase; letter-spacing: .4px;
+    margin-bottom: 5px;
+  }
+  .campo input, .campo select {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid var(--gris-borde);
+    border-radius: 8px; font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: var(--gris-texto);
+    background: var(--blanco);
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  .campo input:focus, .campo select:focus {
+    border-color: var(--azul-acento);
+    box-shadow: 0 0 0 3px rgba(30,111,217,0.12);
+  }
+
+  /* SECCIÓN PREGUNTAS */
+  .seccion-header {
+    padding: 12px 22px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .seccion-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .seccion-header h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+
+  /* COLORES POR SECCIÓN */
+  .s1 .seccion-header { background: #EFF6FF; border-bottom: 1px solid #BFDBFE; }
+  .s1 .seccion-num { background: #3B82F6; }
+  .s1 .seccion-header h2 { color: #1D4ED8; }
+  .s2 .seccion-header { background: #F5F3FF; border-bottom: 1px solid #DDD6FE; }
+  .s2 .seccion-num { background: #8B5CF6; }
+  .s2 .seccion-header h2 { color: #6D28D9; }
+  .s3 .seccion-header { background: #ECFDF5; border-bottom: 1px solid #A7F3D0; }
+  .s3 .seccion-num { background: #10B981; }
+  .s3 .seccion-header h2 { color: #065F46; }
+  .s4 .seccion-header { background: #FFF7ED; border-bottom: 1px solid #FED7AA; }
+  .s4 .seccion-num { background: #F59E0B; }
+  .s4 .seccion-header h2 { color: #92400E; }
+  .s5 .seccion-header { background: #FDF2F8; border-bottom: 1px solid #FBCFE8; }
+  .s5 .seccion-num { background: #EC4899; }
+  .s5 .seccion-header h2 { color: #9D174D; }
+  .s6 .seccion-header { background: #F0FDF4; border-bottom: 1px solid #BBF7D0; }
+  .s6 .seccion-num { background: #16A34A; }
+  .s6 .seccion-header h2 { color: #14532D; }
+
+  /* PREGUNTA */
+  .pregunta {
+    padding: 16px 22px;
+    border-bottom: 1px solid #F3F4F6;
+  }
+  .pregunta:last-child { border-bottom: none; }
+  .pregunta-texto {
+    font-size: 13.5px; font-weight: 600; color: var(--azul-oscuro);
+    margin-bottom: 11px; line-height: 1.45;
+    display: flex; gap: 8px;
+  }
+  .pregunta-num {
+    background: var(--azul-claro);
+    color: var(--azul-acento);
+    font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 5px;
+    flex-shrink: 0; height: fit-content; margin-top: 1px;
+  }
+
+  .opciones { display: flex; flex-direction: column; gap: 6px; }
+  .opcion {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 12px; border-radius: 8px;
+    border: 1.5px solid transparent;
+    cursor: pointer; transition: all .15s;
+    background: var(--fondo);
+  }
+  .opcion:hover { border-color: var(--azul-acento); background: var(--azul-claro); }
+  .opcion input[type="radio"] { display: none; }
+  .opcion.selected { border-color: var(--azul-acento); background: var(--azul-claro); }
+  .opcion-letra {
+    width: 22px; height: 22px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .opcion[data-val="A"] .opcion-letra { background: #9CA3AF; }
+  .opcion[data-val="B"] .opcion-letra { background: #3B82F6; }
+  .opcion[data-val="C"] .opcion-letra { background: #8B5CF6; }
+  .opcion[data-val="D"] .opcion-letra { background: #10B981; }
+  .opcion.selected[data-val="A"] { border-color: #9CA3AF; background: #F3F4F6; }
+  .opcion.selected[data-val="B"] { border-color: #3B82F6; background: #EFF6FF; }
+  .opcion.selected[data-val="C"] { border-color: #8B5CF6; background: #F5F3FF; }
+  .opcion.selected[data-val="D"] { border-color: #10B981; background: #ECFDF5; }
+  .opcion-desc { font-size: 13px; color: var(--gris-texto); line-height: 1.4; }
+
+  /* PUNTAJE LIVE */
+  .puntaje-card {
+    background: var(--azul-oscuro);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 12px; z-index: 10;
+    box-shadow: 0 4px 20px rgba(11,30,61,0.25);
+  }
+  .puntaje-display {
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(255,255,255,0.08); border-radius: 10px;
+    padding: 10px 18px; flex-shrink: 0;
+  }
+  .puntaje-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 36px; font-weight: 700; color: white;
+    line-height: 1;
+  }
+  .puntaje-max { font-size: 11px; color: #93C5FD; }
+  .puntaje-info { flex: 1; }
+  .puntaje-nivel {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 18px; font-weight: 700; color: white;
+    margin-bottom: 4px;
+  }
+  .puntaje-barra-wrap { background: rgba(255,255,255,0.15); border-radius: 6px; height: 8px; width: 100%; }
+  .puntaje-barra {
+    height: 8px; border-radius: 6px;
+    background: linear-gradient(90deg, #3B82F6, #10B981);
+    transition: width .4s ease;
+    width: 0%;
+  }
+  .puntaje-desc { font-size: 12px; color: #93C5FD; margin-top: 5px; }
+  .respondidas { font-size: 12px; color: #93C5FD; margin-top: 2px; }
+
+  /* BOTÓN ENVIAR */
+  .btn-enviar {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, var(--verde) 0%, #059669 100%);
+    color: white; border: none; border-radius: 12px;
+    padding: 16px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(14,164,122,0.35);
+    margin-top: 6px;
+  }
+  .btn-enviar:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14,164,122,0.45); }
+  .btn-enviar:active { transform: translateY(0); }
+  .btn-enviar:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* ALERTA ERROR */
+  .alerta {
+    background: #FEF2F2; border: 1.5px solid #FCA5A5;
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 13px; color: #991B1B;
+    margin-bottom: 16px; display: none;
+  }
+  .alerta.visible { display: block; }
+
+  /* MODAL ÉXITO */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(11,30,61,0.7); z-index: 100;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .overlay.visible { display: flex; }
+  .modal {
+    background: white; border-radius: 20px;
+    padding: 36px 30px; max-width: 440px; width: 100%;
+    text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: popIn .3s ease;
+  }
+  @keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-icon { font-size: 52px; margin-bottom: 12px; }
+  .modal h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px; font-weight: 700; color: var(--azul-oscuro);
+    margin-bottom: 8px;
+  }
+  .modal p { font-size: 14px; color: #6B7280; line-height: 1.5; margin-bottom: 6px; }
+  .modal-puntaje {
+    background: var(--azul-claro); border-radius: 12px;
+    padding: 16px; margin: 16px 0;
+  }
+  .modal-puntaje .num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 42px; font-weight: 700; color: var(--azul-acento);
+  }
+  .modal-puntaje .nivel {
+    font-size: 15px; font-weight: 600; color: var(--azul-medio);
+  }
+  .btn-descargar {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, var(--azul-acento) 0%, #1D4ED8 100%);
+    color: white; border: none; border-radius: 10px;
+    padding: 14px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    margin-top: 6px; transition: opacity .15s;
+  }
+  .btn-descargar:hover { opacity: .9; }
+  .btn-nuevo {
+    display: block; width: 100%;
+    background: var(--fondo); color: #6B7280;
+    border: 1.5px solid var(--gris-borde); border-radius: 10px;
+    padding: 12px; font-family: 'Inter', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 500px) {
+    .datos-grid { grid-template-columns: 1fr; }
+    .datos-grid .full { grid-column: 1; }
+    .puntaje-card { flex-direction: column; text-align: center; }
+    .puntaje-barra-wrap { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ENCABEZADO -->
+<div class="header">
+  <div class="header-content">
+    <div class="ie-badge">I.E. "Simón Rodríguez" – Nasca, Ica</div>
+    <h1>Cuestionario Diagnóstico de<br>Competencias Digitales Docentes</h1>
+    <p>Innovación Pedagógica • Plan de Fortalecimiento Docente 2026</p>
+  </div>
+</div>
+
+<!-- ESCALA -->
+<div class="escala-bar">
+  <div class="escala-inner">
+    <span class="escala-label">Escala:</span>
+    <div class="escala-item"><div class="escala-key key-a">A</div> Nunca / No conozco</div>
+    <div class="escala-item"><div class="escala-key key-b">B</div> Básico</div>
+    <div class="escala-item"><div class="escala-key key-c">C</div> Intermedio</div>
+    <div class="escala-item"><div class="escala-key key-d">D</div> Avanzado</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- PUNTAJE STICKY -->
+  <div class="puntaje-card" id="puntajeCard">
+    <div class="puntaje-display">
+      <div class="puntaje-num" id="puntajeNum">0</div>
+      <div class="puntaje-max">/ 96</div>
+    </div>
+    <div class="puntaje-info">
+      <div class="puntaje-nivel" id="puntajeNivel">Sin respuestas aún</div>
+      <div class="puntaje-barra-wrap"><div class="puntaje-barra" id="puntajeBarra"></div></div>
+      <div class="respondidas" id="respondidas">0 de 24 preguntas respondidas</div>
+    </div>
+  </div>
+
+  <!-- ALERTA -->
+  <div class="alerta" id="alertaMsg"></div>
+
+  <!-- DATOS PERSONALES -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background:#EFF6FF;font-size:16px;">👤</div>
+      <h2>Datos del Docente</h2>
+    </div>
+    <div class="card-body">
+      <div class="datos-grid">
+        <div class="campo full">
+          <label>Apellidos y Nombres *</label>
+          <input type="text" id="nombre" placeholder="Ej. García Pérez, María Elena">
+        </div>
+        <div class="campo">
+          <label>Área curricular *</label>
+          <input type="text" id="area" placeholder="Ej. Matemática">
+        </div>
+        <div class="campo">
+          <label>Grado(s) que enseña *</label>
+          <input type="text" id="grado" placeholder="Ej. 1°, 2°, 3°">
+        </div>
+        <div class="campo">
+          <label>Años de experiencia *</label>
+          <select id="experiencia">
+            <option value="">Seleccionar...</option>
+            <option>Menos de 2 años</option>
+            <option>2 – 5 años</option>
+            <option>6 – 10 años</option>
+            <option>11 – 20 años</option>
+            <option>Más de 20 años</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Nivel de instrucción</label>
+          <select id="instruccion">
+            <option value="">Seleccionar...</option>
+            <option>Bachiller</option>
+            <option>Licenciado/a</option>
+            <option>Segunda especialidad</option>
+            <option>Maestría</option>
+            <option>Doctorado</option>
+          </select>
+        </div>
+        <div class="campo full">
+          <label>Correo electrónico</label>
+          <input type="email" id="correo" placeholder="docente@ejemplo.com">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PREGUNTAS -->
+  <div id="preguntas-container"></div>
+
+  <button class="btn-enviar" id="btnEnviar" onclick="enviarFormulario()">
+    ✅ Enviar cuestionario
+  </button>
+
+</div>
+
+<!-- MODAL ÉXITO -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>¡Cuestionario completado!</h3>
+    <p id="modalNombre" style="font-weight:600;color:#1A3A6B;"></p>
+    <div class="modal-puntaje">
+      <div class="num" id="modalPuntaje">—</div>
+      <div class="nivel" id="modalNivel">—</div>
+      <div style="font-size:12px;color:#6B7280;margin-top:4px;">Puntaje total / 96</div>
+    </div>
+    <p>Tus respuestas han sido enviadas correctamente a la profesora de Innovación Pedagógica. ¡Gracias por participar!</p>
+    <div style="background:#ECFDF5;border-radius:10px;padding:12px;margin:12px 0;font-size:13px;color:#065F46;">
+      ✅ Registrado en el sistema institucional
+    </div>
+    <button class="btn-nuevo" onclick="nuevoFormulario()" style="margin-top:4px;">Completar otro cuestionario</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATOS DE PREGUNTAS
+// ============================================================
+const secciones = [
+  {
+    num: "I", titulo: "Gestión de Información Digital", clase: "s1",
+    preguntas: [
+      {
+        id: 1, texto: "¿Qué tan competente se considera para buscar información académica confiable en Internet?",
+        opciones: [
+          { val: "A", txt: "No realizo búsquedas digitales." },
+          { val: "B", txt: "Busco información básica." },
+          { val: "C", txt: "Utilizo criterios de selección y validación." },
+          { val: "D", txt: "Evalúo fuentes académicas y enseño a mis estudiantes a hacerlo." }
+        ]
+      },
+      {
+        id: 2, texto: "¿Con qué frecuencia utiliza repositorios educativos digitales?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Permanentemente y recomiendo recursos a otros docentes." }
+        ]
+      },
+      {
+        id: 3, texto: "¿Qué nivel tiene en la organización de archivos digitales en la nube?",
+        opciones: [
+          { val: "A", txt: "No utilizo almacenamiento en la nube." },
+          { val: "B", txt: "Guardo archivos básicos." },
+          { val: "C", txt: "Organizo carpetas y comparto documentos." },
+          { val: "D", txt: "Gestiono recursos colaborativos institucionales." }
+        ]
+      },
+      {
+        id: 4, texto: "¿Puede enseñar a sus estudiantes a verificar la confiabilidad de la información digital?",
+        opciones: [
+          { val: "A", txt: "No." },
+          { val: "B", txt: "Poco." },
+          { val: "C", txt: "Sí, con ejemplos básicos." },
+          { val: "D", txt: "Sí, mediante estrategias sistemáticas." }
+        ]
+      }
+    ]
+  },
+  {
+    num: "II", titulo: "Creación de Contenidos Digitales", clase: "s2",
+    preguntas: [
+      {
+        id: 5, texto: "¿Qué nivel posee en la elaboración de presentaciones interactivas?",
+        opciones: [
+          { val: "A", txt: "No elaboro presentaciones." },
+          { val: "B", txt: "Uso diapositivas simples." },
+          { val: "C", txt: "Incorporo multimedia e interacción." },
+          { val: "D", txt: "Diseño experiencias digitales innovadoras." }
+        ]
+      },
+      {
+        id: 6, texto: "¿Qué tan competente es en la elaboración de materiales educativos digitales?",
+        opciones: [
+          { val: "A", txt: "Nunca elaboro recursos digitales." },
+          { val: "B", txt: "Elaboro materiales básicos." },
+          { val: "C", txt: "Elaboro recursos contextualizados." },
+          { val: "D", txt: "Diseño materiales interactivos y colaborativos." }
+        ]
+      },
+      {
+        id: 7, texto: "¿Utiliza herramientas de video educativo?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Solo visualizo videos." },
+          { val: "C", txt: "Edito videos básicos." },
+          { val: "D", txt: "Produzco y comparto videos educativos." }
+        ]
+      },
+      {
+        id: 8, texto: "¿Conoce herramientas de inteligencia artificial aplicadas a la educación?",
+        opciones: [
+          { val: "A", txt: "No las conozco." },
+          { val: "B", txt: "He escuchado sobre ellas." },
+          { val: "C", txt: "Las utilizo ocasionalmente." },
+          { val: "D", txt: "Las integro en experiencias de aprendizaje." }
+        ]
+      }
+    ]
+  },
+  {
+    num: "III", titulo: "Comunicación y Colaboración Digital", clase: "s3",
+    preguntas: [
+      {
+        id: 9, texto: "¿Utiliza plataformas virtuales para comunicarse con sus estudiantes?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Permanentemente y con fines pedagógicos." }
+        ]
+      },
+      {
+        id: 10, texto: "¿Qué nivel tiene en el uso de Google Workspace o Microsoft 365?",
+        opciones: [
+          { val: "A", txt: "No utilizo estas herramientas." },
+          { val: "B", txt: "Utilizo funciones básicas." },
+          { val: "C", txt: "Trabajo colaborativamente." },
+          { val: "D", txt: "Gestiono proyectos colaborativos." }
+        ]
+      },
+      {
+        id: 11, texto: "¿Promueve actividades colaborativas en línea?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Algunas veces." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Siempre y con evaluación integrada." }
+        ]
+      },
+      {
+        id: 12, texto: "¿Conoce normas de ciudadanía digital?",
+        opciones: [
+          { val: "A", txt: "No." },
+          { val: "B", txt: "Básicamente." },
+          { val: "C", txt: "Sí y las aplico." },
+          { val: "D", txt: "Sí y las enseño sistemáticamente." }
+        ]
+      }
+    ]
+  },
+  {
+    num: "IV", titulo: "Desenvolvimiento en Entornos Virtuales (Competencia 28)", clase: "s4",
+    preguntas: [
+      {
+        id: 13, texto: "¿Planifica experiencias de aprendizaje utilizando entornos virtuales?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Esporádicamente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "De manera sistemática." }
+        ]
+      },
+      {
+        id: 14, texto: "¿Qué tan competente es en el uso de aulas virtuales?",
+        opciones: [
+          { val: "A", txt: "No las utilizo." },
+          { val: "B", txt: "Utilizo funciones básicas." },
+          { val: "C", txt: "Gestiono actividades y evaluaciones." },
+          { val: "D", txt: "Diseño experiencias completas de aprendizaje." }
+        ]
+      },
+      {
+        id: 15, texto: "¿Promueve que los estudiantes creen productos digitales?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Como parte permanente de sus evidencias." }
+        ]
+      },
+      {
+        id: 16, texto: "¿Evalúa evidencias digitales elaboradas por los estudiantes?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Algunas veces." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Mediante rúbricas y criterios digitales." }
+        ]
+      }
+    ]
+  },
+  {
+    num: "V", titulo: "Innovación Pedagógica", clase: "s5",
+    preguntas: [
+      {
+        id: 17, texto: "¿Aplica metodologías activas apoyadas en TIC?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Permanentemente." }
+        ]
+      },
+      {
+        id: 18, texto: "¿Conoce el enfoque STEAM?",
+        opciones: [
+          { val: "A", txt: "No lo conozco." },
+          { val: "B", txt: "Conozco aspectos básicos." },
+          { val: "C", txt: "Lo aplico parcialmente." },
+          { val: "D", txt: "Lo integro en proyectos interdisciplinarios." }
+        ]
+      },
+      {
+        id: 19, texto: "¿Conoce estrategias de gamificación?",
+        opciones: [
+          { val: "A", txt: "No." },
+          { val: "B", txt: "Básicamente." },
+          { val: "C", txt: "Las utilizo ocasionalmente." },
+          { val: "D", txt: "Las integro regularmente." }
+        ]
+      },
+      {
+        id: 20, texto: "¿Desarrolla proyectos que integren tecnología y resolución de problemas?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "De forma sistemática." }
+        ]
+      }
+    ]
+  },
+  {
+    num: "VI", titulo: "Seguridad Digital y Ética", clase: "s6",
+    preguntas: [
+      {
+        id: 21, texto: "¿Conoce medidas de seguridad para proteger información digital?",
+        opciones: [
+          { val: "A", txt: "No." },
+          { val: "B", txt: "Básicamente." },
+          { val: "C", txt: "Las aplico." },
+          { val: "D", txt: "Las promuevo entre estudiantes." }
+        ]
+      },
+      {
+        id: 22, texto: "¿Conoce aspectos relacionados con protección de datos personales?",
+        opciones: [
+          { val: "A", txt: "No." },
+          { val: "B", txt: "Básicamente." },
+          { val: "C", txt: "Sí." },
+          { val: "D", txt: "Sí y capacito a otros." }
+        ]
+      },
+      {
+        id: 23, texto: "¿Promueve el uso responsable de las redes sociales?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Ocasionalmente." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Permanentemente." }
+        ]
+      },
+      {
+        id: 24, texto: "¿Enseña normas de convivencia digital?",
+        opciones: [
+          { val: "A", txt: "Nunca." },
+          { val: "B", txt: "Algunas veces." },
+          { val: "C", txt: "Frecuentemente." },
+          { val: "D", txt: "Siempre." }
+        ]
+      }
+    ]
+  }
+];
+
+// Respuestas almacenadas
+const respuestas = {};
+let respuestasGuardadasExcel = null;
+
+// PUNTAJE: A=1, B=2, C=3, D=4
+const puntajeMap = { A: 1, B: 2, C: 3, D: 4 };
+
+function calcularPuntaje() {
+  let total = 0;
+  Object.values(respuestas).forEach(v => { total += puntajeMap[v] || 0; });
+  return total;
+}
+
+function getNivel(p) {
+  if (p <= 24) return "Inicial";
+  if (p <= 48) return "Básico";
+  if (p <= 72) return "Intermedio";
+  return "Avanzado";
+}
+
+function actualizarPuntaje() {
+  const p = calcularPuntaje();
+  const resp = Object.keys(respuestas).length;
+  document.getElementById('puntajeNum').textContent = p;
+  document.getElementById('respondidas').textContent = `${resp} de 24 preguntas respondidas`;
+  const porc = Math.min((p / 96) * 100, 100);
+  document.getElementById('puntajeBarra').style.width = porc + '%';
+  document.getElementById('puntajeNivel').textContent = resp === 0 ? 'Sin respuestas aún' : `Nivel ${getNivel(p)}`;
+}
+
+// ============================================================
+// RENDERIZAR PREGUNTAS
+// ============================================================
+function renderPreguntas() {
+  const container = document.getElementById('preguntas-container');
+  secciones.forEach(sec => {
+    const card = document.createElement('div');
+    card.className = `card ${sec.clase}`;
+
+    const header = document.createElement('div');
+    header.className = 'seccion-header';
+    header.innerHTML = `<div class="seccion-num">${sec.num}</div><h2>${sec.titulo}</h2>`;
+    card.appendChild(header);
+
+    sec.preguntas.forEach(preg => {
+      const div = document.createElement('div');
+      div.className = 'pregunta';
+      div.innerHTML = `
+        <div class="pregunta-texto">
+          <span class="pregunta-num">${preg.id}</span>
+          ${preg.texto}
+        </div>
+        <div class="opciones" id="opciones-${preg.id}">
+          ${preg.opciones.map(op => `
+            <div class="opcion" data-preg="${preg.id}" data-val="${op.val}" onclick="seleccionar(${preg.id}, '${op.val}', this)">
+              <input type="radio" name="p${preg.id}" value="${op.val}">
+              <div class="opcion-letra">${op.val}</div>
+              <div class="opcion-desc">${op.txt}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      card.appendChild(div);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+function seleccionar(pregId, val, el) {
+  // Deseleccionar anteriores
+  document.querySelectorAll(`#opciones-${pregId} .opcion`).forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  respuestas[pregId] = val;
+  actualizarPuntaje();
+}
+
+// ============================================================
+// VALIDAR Y ENVIAR
+// ============================================================
+function enviarFormulario() {
+  const alerta = document.getElementById('alertaMsg');
+  alerta.classList.remove('visible');
+
+  // Validar datos
+  const nombre = document.getElementById('nombre').value.trim();
+  const area = document.getElementById('area').value.trim();
+  const grado = document.getElementById('grado').value.trim();
+  const experiencia = document.getElementById('experiencia').value;
+
+  if (!nombre || !area || !grado || !experiencia) {
+    alerta.textContent = '⚠️ Por favor completa los datos del docente: Apellidos y Nombres, Área curricular, Grado(s) y Años de experiencia.';
+    alerta.classList.add('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  // Validar todas las preguntas
+  const sinResponder = [];
+  for (let i = 1; i <= 24; i++) {
+    if (!respuestas[i]) sinResponder.push(i);
+  }
+  if (sinResponder.length > 0) {
+    alerta.textContent = `⚠️ Faltan respuestas en las preguntas: ${sinResponder.join(', ')}. Por favor responde todas las preguntas.`;
+    alerta.classList.add('visible');
+    // Scroll a primera sin responder
+    const primeraSR = sinResponder[0];
+    const el = document.getElementById(`opciones-${primeraSR}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Todo OK
+  const puntaje = calcularPuntaje();
+  const nivel = getNivel(puntaje);
+  const instruccion = document.getElementById('instruccion').value;
+  const correo = document.getElementById('correo').value.trim();
+  const fecha = new Date().toLocaleDateString('es-PE');
+
+  // Guardar para descarga local (por si acaso)
+  respuestasGuardadasExcel = {
+    nombre, area, grado, experiencia, instruccion, correo,
+    respuestas: {...respuestas}, puntaje, nivel, fecha
+  };
+
+  // Deshabilitar botón mientras envía
+  const btn = document.getElementById('btnEnviar');
+  btn.disabled = true;
+  btn.textContent = '⏳ Enviando respuestas...';
+
+  // Enviar al Google Sheets
+  const payload = { nombre, area, grado, experiencia, instruccion, correo,
+                    respuestas: {...respuestas}, puntaje, nivel };
+
+  enviarAlSheet(payload)
+    .then(() => {
+      btn.disabled = false;
+      btn.textContent = '✅ Enviar cuestionario';
+      // Mostrar modal éxito
+      document.getElementById('modalNombre').textContent = nombre;
+      document.getElementById('modalPuntaje').textContent = puntaje;
+      document.getElementById('modalNivel').textContent = `Nivel ${nivel}`;
+      document.getElementById('overlay').classList.add('visible');
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btn.textContent = '✅ Enviar cuestionario';
+      alerta.textContent = '⚠️ No se pudo conectar con el servidor. Verifica tu conexión a internet e intenta de nuevo.';
+      alerta.classList.add('visible');
+    });
+}
+
+// ============================================================
+// DESCARGAR EXCEL
+// ============================================================
+function descargarExcel() {
+  const d = respuestasGuardadasExcel;
+  if (!d) return;
+
+  const wb = XLSX.utils.book_new();
+
+  // ── HOJA 1: RESUMEN ──
+  const resumen = [
+    ["CUESTIONARIO DIAGNÓSTICO DE COMPETENCIAS DIGITALES DOCENTES"],
+    ["I.E. \"Simón Rodríguez\" – Nivel Secundaria – Nasca, Ica"],
+    [],
+    ["DATOS DEL DOCENTE"],
+    ["Apellidos y Nombres:", d.nombre],
+    ["Área curricular:", d.area],
+    ["Grado(s) que enseña:", d.grado],
+    ["Años de experiencia:", d.experiencia],
+    ["Nivel de instrucción:", d.instruccion || "—"],
+    ["Correo electrónico:", d.correo || "—"],
+    ["Fecha de aplicación:", d.fecha],
+    [],
+    ["RESULTADO"],
+    ["Puntaje total:", d.puntaje, "/ 96"],
+    ["Nivel alcanzado:", `NIVEL ${d.nivel}`],
+    [],
+    ["INTERPRETACIÓN DE RESULTADOS"],
+    ["Puntaje", "Nivel"],
+    ["24 – 24", "Inicial"],
+    ["25 – 48", "Básico"],
+    ["49 – 72", "Intermedio"],
+    ["73 – 96", "Avanzado"],
+  ];
+  const ws1 = XLSX.utils.aoa_to_sheet(resumen);
+  ws1['!cols'] = [{ wch: 30 }, { wch: 40 }, { wch: 10 }];
+  XLSX.utils.book_append_sheet(wb, ws1, "Resumen");
+
+  // ── HOJA 2: RESPUESTAS DETALLADAS ──
+  const headers = [
+    "N°", "Sección", "Pregunta", "Respuesta elegida", "Descripción", "Puntaje"
+  ];
+  const rows = [headers];
+
+  secciones.forEach(sec => {
+    sec.preguntas.forEach(preg => {
+      const val = d.respuestas[preg.id];
+      const opcion = preg.opciones.find(o => o.val === val);
+      rows.push([
+        preg.id,
+        `${sec.num}. ${sec.titulo}`,
+        preg.texto,
+        val,
+        opcion ? opcion.txt : "—",
+        puntajeMap[val] || 0
+      ]);
+    });
+  });
+
+  rows.push([]);
+  rows.push(["", "", "", "", "PUNTAJE TOTAL:", d.puntaje]);
+  rows.push(["", "", "", "", "NIVEL:", `NIVEL ${d.nivel}`]);
+
+  const ws2 = XLSX.utils.aoa_to_sheet(rows);
+  ws2['!cols'] = [
+    { wch: 5 }, { wch: 35 }, { wch: 65 }, { wch: 12 }, { wch: 55 }, { wch: 10 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws2, "Respuestas Detalladas");
+
+  // ── HOJA 3: PUNTAJES POR SECCIÓN ──
+  const secRows = [["Sección", "Preguntas", "Puntaje obtenido", "Puntaje máximo", "Porcentaje"]];
+  secciones.forEach(sec => {
+    let pts = 0;
+    sec.preguntas.forEach(p => { pts += puntajeMap[d.respuestas[p.id]] || 0; });
+    const max = sec.preguntas.length * 4;
+    secRows.push([
+      `${sec.num}. ${sec.titulo}`,
+      sec.preguntas.map(p => p.id).join(", "),
+      pts,
+      max,
+      `${Math.round((pts / max) * 100)}%`
+    ]);
+  });
+  secRows.push([]);
+  secRows.push(["TOTAL", "1 – 24", d.puntaje, 96, `${Math.round((d.puntaje / 96) * 100)}%`]);
+
+  const ws3 = XLSX.utils.aoa_to_sheet(secRows);
+  ws3['!cols'] = [{ wch: 40 }, { wch: 20 }, { wch: 18 }, { wch: 16 }, { wch: 12 }];
+  XLSX.utils.book_append_sheet(wb, ws3, "Puntajes por Sección");
+
+  // Nombre de archivo con nombre del docente
+  const nombreArchivo = `Diagnostico_${d.nombre.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g,'').trim().replace(/\s+/g,'_')}_${d.fecha.replace(/\//g,'-')}.xlsx`;
+  XLSX.writeFile(wb, nombreArchivo);
+}
+
+function nuevoFormulario() {
+  document.getElementById('overlay').classList.remove('visible');
+  // Limpiar
+  ['nombre','area','grado','correo'].forEach(id => document.getElementById(id).value = '');
+  ['experiencia','instruccion'].forEach(id => document.getElementById(id).value = '');
+  document.querySelectorAll('.opcion.selected').forEach(o => o.classList.remove('selected'));
+  Object.keys(respuestas).forEach(k => delete respuestas[k]);
+  actualizarPuntaje();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// ENVIAR A GOOGLE FORMS (datos van directo al Sheets de Sheyla)
+// ============================================================
+const FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSdMQoLCCcmrkN1J3wwqevF0ZSU4nSrlsTLFOBI8unWQnBui3A/formResponse";
+
+const FORM_FIELDS = {
+  nombre:      "entry.758768419",
+  area:        "entry.2107524362",
+  grado:       "entry.633759357",
+  experiencia: "entry.777728856",
+  instruccion: "entry.35039011",
+  correo:      "entry.494067156",
+  p1:          "entry.1036221012",
+  p2:          "entry.1741129441",
+  p3:          "entry.2026970568",
+  p4:          "entry.1550823469",
+  p5:          "entry.1133522800",
+  p6:          "entry.977555724",
+  p7:          "entry.943845960",
+  p8:          "entry.2067631477",
+  p9:          "entry.292167184",
+  p10:         "entry.1016831413",
+  p11:         "entry.1317748930",
+  p12:         "entry.736854616",
+  p13:         "entry.592047048",
+  p14:         "entry.345608510",
+  p15:         "entry.448772543",
+  p16:         "entry.1131667065",
+  p17:         "entry.675373267",
+  p18:         "entry.807819918",
+  p19:         "entry.1639754908",
+  p20:         "entry.94835269",
+  p21:         "entry.1339353056",
+  p22:         "entry.730115199",
+  p23:         "entry.1101376259",
+  p24:         "entry.350435417",
+  puntaje:     "entry.1516033137",
+  nivel:       "entry.1656460288"
+};
+
+async function enviarAlSheet(payload) {
+  const formData = new FormData();
+  formData.append(FORM_FIELDS.nombre,      payload.nombre);
+  formData.append(FORM_FIELDS.area,        payload.area);
+  formData.append(FORM_FIELDS.grado,       payload.grado);
+  formData.append(FORM_FIELDS.experiencia, payload.experiencia);
+  formData.append(FORM_FIELDS.instruccion, payload.instruccion || "—");
+  formData.append(FORM_FIELDS.correo,      payload.correo || "—");
+  for (let i = 1; i <= 24; i++) {
+    formData.append(FORM_FIELDS[`p${i}`], payload.respuestas[i] || "—");
+  }
+  formData.append(FORM_FIELDS.puntaje, payload.puntaje);
+  formData.append(FORM_FIELDS.nivel,   payload.nivel);
+
+  await fetch(FORM_ACTION, {
+    method: "POST",
+    mode: "no-cors",
+    body: formData
+  });
+  return true;
+}
+
+// ============================================================
+// INICIALIZAR
+// ============================================================
+renderPreguntas();
+actualizarPuntaje();
+</script>
+</body>
+</html>
